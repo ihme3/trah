@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRACK INDEX — рейтинг музыки</title>
+<style>
+/* Editorial typography: neutral, print-inspired system fonts; no futuristic display face. */
+:root{--paper:#f1eddb;--ink:#11110f;--red:#d93632;--muted:#777367;--line:#bcb6a4;--panel:#e5dfcb}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#1d1c19;color:var(--ink);font-family:"Arial Narrow","Roboto Condensed","Franklin Gothic Medium",Arial,sans-serif;font-size:12px}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.shell{max-width:1440px;margin:auto;padding:22px;display:grid;grid-template-columns:1.12fr .88fr;gap:14px}
+.panel{background:var(--paper);border:1px solid #080808;position:relative;overflow:hidden}
+.hero{grid-column:1/-1;min-height:190px;display:grid;grid-template-columns:1.4fr .6fr}
+.hero-copy{padding:25px 28px;display:flex;flex-direction:column;justify-content:space-between}
+.kicker{font-size:10px;letter-spacing:2px;text-transform:uppercase}
+h1,h2,h3,.display{font-family:Impact,"Arial Black","Franklin Gothic Heavy",sans-serif;font-weight:900;letter-spacing:-1.6px;text-transform:uppercase;margin:0;line-height:.9}
+h1{font-size:clamp(48px,8vw,100px);max-width:900px}
+h1 span,.red{color:var(--red)}
+.hero-aside{background:var(--red);padding:24px;display:flex;flex-direction:column;justify-content:space-between;border-left:8px solid var(--ink)}
+.hero-aside strong{font:900 34px/0.9 Impact,"Arial Black","Franklin Gothic Heavy",sans-serif;text-transform:uppercase}
+.hero-aside p{max-width:210px;line-height:1.5;margin:0}
+.section-head{padding:17px 19px 12px;border-bottom:1px solid var(--ink);display:flex;align-items:end;justify-content:space-between;gap:12px}
+h2{font-size:clamp(30px,4vw,48px)}
+.section-body{padding:16px 19px}
+.small{font-size:10px;color:var(--muted);line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px}
+.stat{background:var(--ink);color:var(--paper);padding:14px;min-height:85px}
+.stat:nth-child(2){background:var(--red)}
+.stat b{display:block;font:900 36px/.95 Impact,"Arial Black",sans-serif}
+.stat span{font-size:9px;text-transform:uppercase;display:block;margin-top:8px}
+label{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.8px;margin:0 0 6px}
+input,textarea,select{width:100%;border:1px solid var(--ink);border-radius:0;background:#faf7e9;padding:11px;color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{box-shadow:3px 3px 0 var(--red)}
+textarea{min-height:70px;resize:vertical}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:12px 15px;text-transform:uppercase;font-weight:bold;font-size:10px;letter-spacing:.6px}
+.btn:hover{background:var(--red);border-color:var(--red)}
+.btn.redbtn{background:var(--red);border-color:var(--red);color:white}
+.btn.light{background:transparent;color:var(--ink)}
+.btn.smallbtn{padding:7px 9px;font-size:9px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.criteria-list{display:grid;gap:8px}
+.criterion{display:grid;grid-template-columns:1fr 80px 30px;gap:8px;align-items:center}
+.criterion input{padding:8px}
+.criterion .weight{font-variant-numeric:tabular-nums;text-align:center}
+.remove{border:0;background:transparent;font-size:18px;color:var(--red)}
+.tracklist{padding:0}
+.track{display:grid;grid-template-columns:48px minmax(0,1fr) 90px;gap:12px;align-items:center;padding:13px 17px;border-bottom:1px solid var(--line);transition:.15s}
+.track:hover{background:#e8e1ce}
+.rank{font:900 28px/.9 Impact,"Arial Black",sans-serif;color:var(--red)}
+.track-name{font:900 19px/1 Impact,"Arial Black",sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.track-meta{font-size:9px;color:var(--muted);margin-top:5px}
+.score{text-align:right;font:900 29px/.9 Impact,"Arial Black",sans-serif}
+.score small{font:10px "Arial Narrow",Arial,sans-serif;color:var(--muted)}
+.track-tools{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:-3px}
+.empty{padding:35px;text-align:center;color:var(--muted);line-height:1.7}
+#scoreFields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.score-field{background:var(--panel);padding:9px}
+.score-field input{padding:8px}
+.score-field .hint{font-size:9px;color:var(--muted);margin-top:4px}
+.bar{height:7px;background:#d0c9b7;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--red)}
+.tabletop{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px 17px;border-bottom:1px solid var(--ink)}
+.tabletop input{max-width:230px;padding:8px}
+footer{grid-column:1/-1;color:#c9c3b4;font-size:9px;letter-spacing:1px;display:flex;justify-content:space-between;padding:7px 2px}
+.modalback{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}
+.modalback.open{display:flex}.modal{background:var(--paper);width:min(650px,100%);max-height:92vh;overflow:auto;border:3px solid var(--ink)}
+.modalhead{padding:16px 18px;background:var(--red);display:flex;justify-content:space-between;align-items:center}
+.modalhead h2{font-size:32px}.modalbody{padding:18px}
+.close{border:0;background:transparent;font-size:25px}
+@media(max-width:800px){.shell{grid-template-columns:1fr;padding:10px}.hero{grid-template-columns:1fr}.hero-aside{border-left:0;border-top:7px solid var(--ink);min-height:120px}.hero{min-height:0}.hero-copy{min-height:160px}.track{grid-template-columns:38px minmax(0,1fr) 70px;padding:12px 10px}.track-name{font-size:16px}.section-head{padding:14px}.section-body{padding:13px}.stats{padding:5px}.stat{padding:10px}.stat b{font-size:29px}}
+@media(max-width:420px){.grid2{grid-template-columns:1fr}#scoreFields{grid-template-columns:1fr}.stat span{font-size:8px}.hero-copy{padding:18px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="panel hero">
+    <div class="hero-copy">
+      <div class="kicker">PERSONAL MUSIC DATABASE / 001 — YOUR SOUND, YOUR RULES</div>
+      <h1>TRACK <span>INDEX</span></h1>
+      <div class="kicker">ОЦЕНИВАЙ. СРАВНИВАЙ. СОБИРАЙ СВОЙ ТОП.</div>
+    </div>
+    <aside class="hero-aside">
+      <strong>THE<br>RANKING<br>PROJECT</strong>
+      <p>Единая система оценки треков. Добавляй сколько угодно композиций и формируй личный рейтинг.</p>
+    </aside>
+  </header>
+
+  <section class="panel">
+    <div class="section-head"><h2>НОВЫЙ <span class="red">ТРЕК</span></h2><span class="small">01 / DATABASE</span></div>
+    <div class="section-body">
+      <form id="trackForm">
+        <div class="field"><label for="trackTitle">Название композиции *</label><input id="trackTitle" required maxlength="120" placeholder="Например, Midnight City"></div>
+        <div class="grid2">
+          <div class="field"><label for="artist">Исполнитель</label><input id="artist" maxlength="100" placeholder="Artist"></div>
+          <div class="field"><label for="album">Альбом / релиз</label><input id="album" maxlength="100" placeholder="Album"></div>
+        </div>
+        <div class="field"><label>Оценки по критериям (от 0 до 10)</label><div id="scoreFields"></div></div>
+        <div class="field"><label for="trackNote">Заметка</label><textarea id="trackNote" placeholder="Что особенно удалось? Впечатления, детали, контекст..."></textarea></div>
+        <div class="actions"><button class="btn redbtn" type="submit">+ Добавить в рейтинг</button><button class="btn light" type="reset">Очистить поля</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>СИСТЕМА <span class="red">ОЦЕНКИ</span></h2><span class="small">02 / CRITERIA</span></div>
+    <div class="section-body">
+      <p class="small">Каждый критерий оценивается от 0 до 10. Вес определяет его вклад в итоговый балл. Сумма весов автоматически нормализуется — итог всегда будет по шкале 0–10.</p>
+      <div id="criteriaList" class="criteria-list"></div>
+      <div class="actions" style="margin-top:13px"><button class="btn" id="addCriterion" type="button">+ Критерий</button><button class="btn light" id="resetCriteria" type="button">Сбросить</button></div>
+      <p class="small" id="weightTotal" style="margin-top:12px"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>ОБЩАЯ <span class="red">СТАТИСТИКА</span></h2><span class="small">03 / OVERVIEW</span></div>
+    <div class="stats">
+      <div class="stat"><b id="countStat">0</b><span>треков в базе</span></div>
+      <div class="stat"><b id="avgStat">—</b><span>средний балл</span></div>
+      <div class="stat"><b id="topStat">—</b><span>лидер рейтинга</span></div>
+    </div>
+    <div class="section-body small">Каждый сохранённый трек сразу попадает в общий ТОП и получает место от №1 до последнего. Сортировка автоматически обновляется после добавления или изменения оценки. Максимальный итоговый балл — строго 10,00. Данные сохраняются в этом браузере.</div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>МОЙ <span class="red">ТОП</span></h2><span class="small">МЕСТА 1 → ∞ / LEADERBOARD</span></div>
+    <div class="tabletop"><span class="small" id="shownCount">0 RESULTS</span><input id="search" placeholder="Поиск по трекам..."></div>
+    <div id="trackList" class="tracklist"><div class="empty">ТВОЙ РЕЙТИНГ ПОКА ПУСТ.<br>ДОБАВЬ ПЕРВЫЙ ТРЕК.</div></div>
+    <div class="section-body actions">
+      <button class="btn" id="exportBtn" type="button">Экспорт JSON</button>
+      <button class="btn light" id="csvBtn" type="button">Экспорт CSV</button>
+      <label class="btn light" style="display:inline-flex;align-items:center;margin:0">Импорт JSON<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+    </div>
+  </section>
+  <footer><span>TRACK INDEX © PERSONAL COLLECTION</span><span>BUILT FOR LISTENING CLOSELY — 2026</span></footer>
+</main>
+
+<div class="modalback" id="editModal">
+ <div class="modal">
+  <div class="modalhead"><h2>РЕДАКТИРОВАТЬ</h2><button class="close" id="closeModal">×</button></div>
+  <div class="modalbody">
+   <form id="editForm">
+    <input type="hidden" id="editId">
+    <div class="field"><label>Название</label><input id="editTitle" required maxlength="120"></div>
+    <div class="grid2"><div class="field"><label>Исполнитель</label><input id="editArtist"></div><div class="field"><label>Альбом</label><input id="editAlbum"></div></div>
+    <div class="field"><label>Оценки</label><div id="editScores" class="criteria-list"></div></div>
+    <div class="field"><label>Заметка</label><textarea id="editNote"></textarea></div>
+    <div class="actions"><button class="btn redbtn" type="submit">Сохранить</button><button class="btn light" type="button" id="cancelEdit">Отмена</button></div>
+   </form>
+  </div>
+ </div>
+</div>
+<script>
+const DEFAULT_CRITERIA=[
+ {id:'melody',name:'Мелодия и композиция',weight:25},
+ {id:'vocals',name:'Вокал / исполнение',weight:20},
+ {id:'lyrics',name:'Текст и смысл',weight:15},
+ {id:'production',name:'Продакшн и звук',weight:15},
+ {id:'originality',name:'Оригинальность',weight:15},
+ {id:'emotion',name:'Эмоциональное воздействие',weight:10}
+];
+const $=id=>document.getElementById(id);
+let criteria=load('ti_criteria',DEFAULT_CRITERIA);
+let tracks=load('ti_tracks',[]);
+function load(k,f){try{const v=JSON.parse(localStorage.getItem(k));return v??structuredClone(f)}catch{return structuredClone(f)}}
+function save(){localStorage.setItem('ti_criteria',JSON.stringify(criteria));localStorage.setItem('ti_tracks',JSON.stringify(tracks))}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function scoreFor(scores){let totalWeight=criteria.reduce((a,c)=>a+Math.max(0,Number(c.weight)||0),0);if(!totalWeight)return 0;return Math.max(0,Math.min(10,criteria.reduce((sum,c)=>sum+(Math.max(0,Math.min(10,Number(scores?.[c.id]??0)||0))*Math.max(0,Number(c.weight)||0)),0)/totalWeight))}
+function renderCriteria(){
+ $('criteriaList').innerHTML=criteria.map(c=>`<div class="criterion"><input aria-label="Название критерия" data-name="${c.id}" value="${esc(c.name)}"><input class="weight" aria-label="Вес критерия" data-weight="${c.id}" type="number" min="0" max="1000" value="${Number(c.weight)||0}"><button class="remove" data-remove="${c.id}" title="Удалить">×</button></div>`).join('');
+ $('scoreFields').innerHTML=criteria.map(c=>`<div class="score-field"><label>${esc(c.name)}</label><input type="number" min="0" max="10" step=".1" value="5" data-score="${c.id}" required><div class="hint">Вес: ${c.weight}%</div></div>`).join('');
+ $('weightTotal').textContent='Сумма заданных весов: '+criteria.reduce((s,c)=>s+(Number(c.weight)||0),0)+'% · расчёт нормализуется автоматически.';
+}
+function render(){
+ const sorted=[...tracks].sort((a,b)=>scoreFor(b.scores)-scoreFor(a.scores) || (a.created||0)-(b.created||0));
+ const query=$('search').value.toLowerCase();
+ const filtered=sorted.filter(t=>(t.title+' '+t.artist+' '+t.album).toLowerCase().includes(query));
+ $('trackList').innerHTML=filtered.length?filtered.map((t,i)=>{const s=scoreFor(t.scores);return `<article class="track"><div class="rank">${String(sorted.indexOf(t)+1).padStart(2,'0')}</div><div><div class="track-name">${esc(t.title)}</div><div class="track-meta">${esc(t.artist||'ИСПОЛНИТЕЛЬ НЕ УКАЗАН')}${t.album?' · '+esc(t.album):''}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,s*10))}%"></i></div></div><div class="score">${s.toFixed(2)}<small> / 10</small></div><div class="track-tools"><button class="btn smallbtn light" data-edit="${t.id}">Изменить</button><button class="btn smallbtn light" data-details="${t.id}">Оценки</button><button class="btn smallbtn light" data-delete="${t.id}">Удалить</button></div></article>`}).join(''):'<div class="empty">НИЧЕГО НЕ НАЙДЕНО</div>';
+ $('shownCount').textContent=filtered.length+' / '+tracks.length+' TRACKS';
+ $('countStat').textContent=tracks.length;
+ $('avgStat').textContent=tracks.length?(tracks.reduce((a,t)=>a+scoreFor(t.scores),0)/tracks.length).toFixed(2):'—';
+ $('topStat').textContent=sorted.length?scoreFor(sorted[0].scores).toFixed(1):'—';
+ save();
+}
+function renderAll(){renderCriteria();render()}
+$('criteriaList').addEventListener('change',e=>{
+ const n=e.target.dataset.name,w=e.target.dataset.weight;
+ if(n){const c=criteria.find(x=>x.id===n);if(c)c.name=e.target.value.trim()||'Без названия'}
+ if(w){const c=criteria.find(x=>x.id===w);if(c)c.weight=Math.max(0,Number(e.target.value)||0)}
+ renderAll();
+});
+$('criteriaList').addEventListener('click',e=>{const id=e.target.dataset.remove;if(id){if(criteria.length<=1)return alert('Нужен хотя бы один критерий.');criteria=criteria.filter(c=>c.id!==id);tracks.forEach(t=>delete t.scores[id]);renderAll()}});
+$('addCriterion').onclick=()=>{const name=prompt('Название нового критерия:');if(!name?.trim())return;const id='c'+Date.now();criteria.push({id,name:name.trim(),weight:10});tracks.forEach(t=>t.scores[id]=5);renderAll()};
+$('resetCriteria').onclick=()=>{if(!confirm('Вернуть стандартные критерии? Оценки по прежним критериям будут сохранены, где это возможно.'))return;criteria=structuredClone(DEFAULT_CRITERIA);tracks.forEach(t=>{const next={};criteria.forEach(c=>next[c.id]=t.scores?.[c.id]??5);t.scores=next});renderAll()};
+$('trackForm').onsubmit=e=>{e.preventDefault();const scores={};criteria.forEach(c=>scores[c.id]=Math.max(0,Math.min(10,Number(document.querySelector(`[data-score="${c.id}"]`).value)||0)));tracks.push({id:crypto.randomUUID?.()||String(Date.now()),title:$('trackTitle').value.trim(),artist:$('artist').value.trim(),album:$('album').value.trim(),note:$('trackNote').value.trim(),scores,created:Date.now()});e.target.reset();render()};
+$('search').oninput=render;
+$('trackList').addEventListener('click',e=>{
+ const id=e.target.dataset.edit||e.target.dataset.delete||e.target.dataset.details;if(!id)return;
+ const t=tracks.find(x=>x.id===id);if(!t)return;
+ if(e.target.dataset.delete){if(confirm(`Удалить «${t.title}»?`)){tracks=tracks.filter(x=>x.id!==id);render()}return}
+ if(e.target.dataset.details){alert(criteria.map(c=>`${c.name}: ${Number(t.scores?.[c.id]??0).toFixed(1)} / 10 (вес ${c.weight})`).join('\\n')+'\\n\\nИтог: '+scoreFor(t.scores).toFixed(2)+'/10'+(t.note?'\\n\\nЗаметка: '+t.note:''));return}
+ $('editId').value=id;$('editTitle').value=t.title;$('editArtist').value=t.artist||'';$('editAlbum').value=t.album||'';$('editNote').value=t.note||'';
+ $('editScores').innerHTML=criteria.map(c=>`<div class="criterion"><label>${esc(c.name)}</label><input type="number" min="0" max="10" step=".1" data-edit-score="${c.id}" value="${Math.max(0,Math.min(10,Number(t.scores?.[c.id]??0)||0))}" required><span class="small">/ 10</span></div>`).join('');
+ $('editModal').classList.add('open');
+});
+function closeModal(){$('editModal').classList.remove('open')}
+$('closeModal').onclick=$('cancelEdit').onclick=closeModal;
+$('editForm').onsubmit=e=>{e.preventDefault();const t=tracks.find(x=>x.id===$('editId').value);if(!t)return;t.title=$('editTitle').value.trim();t.artist=$('editArtist').value.trim();t.album=$('editAlbum').value.trim();t.note=$('editNote').value.trim();criteria.forEach(c=>{t.scores[c.id]=Math.max(0,Math.min(10,Number(document.querySelector(`[data-edit-score="${c.id}"]`).value)||0))});closeModal();render()};
+function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('exportBtn').onclick=()=>download('track-index-backup.json',JSON.stringify({criteria,tracks},null,2),'application/json');
+$('csvBtn').onclick=()=>{const cols=['title','artist','album',...criteria.map(c=>c.name),'total'];const rows=tracks.map(t=>[t.title,t.artist,t.album,...criteria.map(c=>t.scores?.[c.id]??0),scoreFor(t.scores).toFixed(2)]);const csv=[cols,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\n');download('track-index.csv','\\ufeff'+csv,'text/csv;charset=utf-8')};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.tracks)||!Array.isArray(data.criteria))throw Error();if(!confirm('Импорт заменит текущую базу. Продолжить?'))return;criteria=data.criteria;tracks=data.tracks.map(t=>{const scores={...(t.scores||{})};criteria.forEach(c=>{scores[c.id]=Math.max(0,Math.min(10,Number(scores[c.id]??0)||0))});return {...t,scores}});renderAll();alert('База импортирована.')}catch{alert('Не удалось прочитать файл. Проверь, что это резервная копия Track Index.')}e.target.value=''};
+renderAll();
+</script>
+</body></html>
